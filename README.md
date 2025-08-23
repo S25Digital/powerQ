@@ -1,6 +1,4 @@
-# PowerQ
-
-## **PowerQ** – Take control of your async world 🚀
+# PowerQ - Take control of your async world 🚀
 
 > Effortless, prioritized async scheduling for JavaScript and TypeScript.
 
