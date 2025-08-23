@@ -10,12 +10,21 @@ describe("PowerQ - custom queue selector", () => {
       queueSelector: (pQ, nQ) => {
         if (nQ.length && Date.now() - nQ[0].addedAt > 20) return "normal";
         return "priority";
-      }
+      },
     });
 
-    const n1 = q.add(async () => { order.push("n1"); return "n1"; });
+    const n1 = q.add(async () => {
+      order.push("n1");
+      return "n1";
+    });
     await sleep(30);
-    const p1 = q.add(async () => { order.push("p1"); return "p1"; }, { priority: true });
+    const p1 = q.add(
+      async () => {
+        order.push("p1");
+        return "p1";
+      },
+      { priority: true },
+    );
 
     await Promise.all([n1.result, p1.result]);
     expect(order[0]).to.eq("n1");

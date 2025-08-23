@@ -5,7 +5,10 @@ import { sleep } from "./_helpers";
 describe("PowerQ - cancellation", () => {
   it("cancels a queued task", async () => {
     const q = new PowerQ({ concurrency: 1 });
-    const h1 = q.add(async () => { await sleep(50); return "a"; });
+    const h1 = q.add(async () => {
+      await sleep(50);
+      return "a";
+    });
     const h2 = q.add(async () => "b");
     const canceled = q.cancel(h2.id);
     expect(canceled).to.eq(true);

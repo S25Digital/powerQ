@@ -12,7 +12,7 @@ export interface SchedulerOptions {
   concurrency?: number;
   queueSelector?: (
     priorityQ: ReadonlyArray<TaskRecord<any>>,
-    normalQ: ReadonlyArray<TaskRecord<any>>
+    normalQ: ReadonlyArray<TaskRecord<any>>,
   ) => "priority" | "normal";
 }
 
@@ -69,14 +69,23 @@ function makeAbortController(): AbortController {
       if (!signal.aborted) {
         signal.aborted = true;
         if (typeof signal.onabort === "function") signal.onabort();
-        listeners.forEach((fn) => { try { fn(); } catch {} });
+        listeners.forEach((fn) => {
+          try {
+            fn();
+          } catch {}
+        });
       }
     },
-    get signal() { return signal as AbortSignal; }
+    get signal() {
+      return signal as AbortSignal;
+    },
   } as any as AbortController;
 }
 
-function callWithOptionalSignal<T>(exec: TaskExecutor<T>, signal: AbortSignal): T | Promise<T> {
+function callWithOptionalSignal<T>(
+  exec: TaskExecutor<T>,
+  signal: AbortSignal,
+): T | Promise<T> {
   if (typeof exec === "function") {
     const fn = exec as Function;
     if (fn.length >= 1) {
@@ -101,13 +110,19 @@ export class PowerQ {
   }
 
   /** Add a task (default goes to normal queue unless options.priority=true). */
-  public add<T>(exec: TaskExecutor<T>, options?: AddTaskOptions): TaskHandle<T> {
+  public add<T>(
+    exec: TaskExecutor<T>,
+    options?: AddTaskOptions,
+  ): TaskHandle<T> {
     const id = genId();
     const controller = makeAbortController();
 
     let resolve!: (v: T | PromiseLike<T>) => void;
     let reject!: (r?: any) => void;
-    const result = new Promise<T>((res, rej) => { resolve = res; reject = rej; });
+    const result = new Promise<T>((res, rej) => {
+      resolve = res;
+      reject = rej;
+    });
 
     const rec: TaskRecord<T> = {
       id,
@@ -127,12 +142,18 @@ export class PowerQ {
     this.tasks.set(id, rec);
     this._drain();
 
-    return { id, result, cancel: () => { this.cancel(id); } };
+    return {
+      id,
+      result,
+      cancel: () => {
+        this.cancel(id);
+      },
+    };
   }
 
   /** Promote a queued normal task to the priority queue. */
   public promoteToPriority(taskId: string): boolean {
-    const idx = this.normalQ.findIndex(t => t.id === taskId);
+    const idx = this.normalQ.findIndex((t) => t.id === taskId);
     if (idx >= 0) {
       const [t] = this.normalQ.splice(idx, 1);
       t.priority = true;
@@ -144,7 +165,7 @@ export class PowerQ {
 
   /** Demote a queued priority task back to normal queue. */
   public demoteToNormal(taskId: string): boolean {
-    const idx = this.priorityQ.findIndex(t => t.id === taskId);
+    const idx = this.priorityQ.findIndex((t) => t.id === taskId);
     if (idx >= 0) {
       const [t] = this.priorityQ.splice(idx, 1);
       t.priority = false;
@@ -161,15 +182,20 @@ export class PowerQ {
 
     if (t.state === "queued") {
       // Remove from whichever queue it's on
-      if (t.priority) this.priorityQ = this.priorityQ.filter(x => x.id !== t.id);
-      else this.normalQ = this.normalQ.filter(x => x.id !== t.id);
+      if (t.priority)
+        this.priorityQ = this.priorityQ.filter((x) => x.id !== t.id);
+      else this.normalQ = this.normalQ.filter((x) => x.id !== t.id);
     }
 
     t.canceled = true;
-    try { t.controller.abort(); } catch {}
+    try {
+      t.controller.abort();
+    } catch {}
 
     // Reject the task's result promise (safe even if already settled)
-    try { t.reject(new Error("Task canceled")); } catch {}
+    try {
+      t.reject(new Error("Task canceled"));
+    } catch {}
     this.tasks.delete(taskId);
 
     // Try to fill the slot if any
@@ -179,7 +205,7 @@ export class PowerQ {
 
   /** Change max concurrency at runtime. */
   public setConcurrency(n: number) {
-    this.concurrency = Math.max(1, (n | 0));
+    this.concurrency = Math.max(1, n | 0);
     this._drain();
   }
 
@@ -192,8 +218,10 @@ export class PowerQ {
   private _pick(): TaskRecord | undefined {
     if (this.queueSelector) {
       const which = this.queueSelector(this.priorityQ, this.normalQ);
-      if (which === "priority" && this.priorityQ.length) return this.priorityQ.shift();
-      if (which === "normal" && this.normalQ.length) return this.normalQ.shift();
+      if (which === "priority" && this.priorityQ.length)
+        return this.priorityQ.shift();
+      if (which === "normal" && this.normalQ.length)
+        return this.normalQ.shift();
       // fall through to default
     }
     if (this.priorityQ.length) return this.priorityQ.shift();

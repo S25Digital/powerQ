@@ -24,7 +24,7 @@
 npm install powerq
 # or
 yarn add powerq
-````
+```
 
 ---
 
@@ -70,8 +70,8 @@ scheduler.setQueueSelector((priorityQ, normalQ) => {
 
 Create a new scheduler.
 
-* `concurrency` (number): Max concurrent tasks (default: `1`)
-* `queueSelector` (function): Custom selection logic for which queue to draw from
+- `concurrency` (number): Max concurrent tasks (default: `1`)
+- `queueSelector` (function): Custom selection logic for which queue to draw from
 
 ---
 
@@ -85,9 +85,9 @@ const handle = scheduler.add(() => someAsyncJob(), { priority: true });
 
 Returns a **TaskHandle** with:
 
-* `id: string`
-* `result: Promise<T>` — resolves/rejects with task’s outcome
-* `cancel(): void` — cancels this task
+- `id: string`
+- `result: Promise<T>` — resolves/rejects with task’s outcome
+- `cancel(): void` — cancels this task
 
 ---
 
@@ -126,8 +126,8 @@ Replace the queue selection strategy at runtime.
 ```ts
 const scheduler = new PowerQ({ concurrency: 2 });
 
-const slowTask = (id: number, ms: number) =>
-  () => new Promise((res) => setTimeout(() => res(`Task ${id} done`), ms));
+const slowTask = (id: number, ms: number) => () =>
+  new Promise((res) => setTimeout(() => res(`Task ${id} done`), ms));
 
 const h1 = scheduler.add(slowTask(1, 1000));
 const h2 = scheduler.add(slowTask(2, 500));

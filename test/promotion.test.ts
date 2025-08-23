@@ -19,7 +19,7 @@ describe("PowerQ - promotion/demotion", () => {
         order.push("p1");
         return "p1";
       },
-      { priority: true }
+      { priority: true },
     );
 
     // Promote n2 (still queued) to priority. It should run after p1.
@@ -44,14 +44,14 @@ describe("PowerQ - promotion/demotion", () => {
         order.push("p1");
         return "p1";
       },
-      { priority: true }
+      { priority: true },
     );
     const p2 = q.add(
       async () => {
         order.push("p2");
         return "p2";
       },
-      { priority: true }
+      { priority: true },
     );
     const n1 = q.add(async () => {
       order.push("n1");
