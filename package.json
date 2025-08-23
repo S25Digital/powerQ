@@ -1,0 +1,29 @@
+{
+  "name": "powerq",
+  "version": "0.1.0",
+  "description": "Effortless, prioritized async scheduling for JavaScript and TypeScript.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "module": "dist/index.mjs",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "keywords": [
+    "priority",
+    "queue",
+    "scheduler",
+    "async",
+    "concurrency",
+    "typescript",
+    "promise"
+  ],
+  "license": "MIT"
+}
