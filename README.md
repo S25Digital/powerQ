@@ -1,33 +1,41 @@
 # PowerQ
 
-Effortless, prioritized async scheduling for JavaScript and TypeScript.
+## **PowerQ** – Take control of your async world 🚀
+
+> Effortless, prioritized async scheduling for JavaScript and TypeScript.
+
+[![npm version](https://img.shields.io/npm/v/powerq.svg)](https://www.npmjs.com/package/powerq)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ---
 
-## Features
+## ✨ Features
 
 - **Priority task queue** with binary or dynamic task promotion/demotion
 - **Configurable concurrency** (run many tasks in parallel)
 - **Customizable queue selection logic**
 - **Cancel queued or running tasks**
-- **Works everywhere:** Node.js, React, React Native
+- **Cross-platform:** Node.js, React, React Native
 - **Zero dependencies**, ultra-lightweight
 
 ---
 
-## Installation
+## 📦 Installation
 
 ```bash
 npm install powerq
-```
+# or
+yarn add powerq
+````
 
 ---
 
-## Usage
+## 🚀 Usage
 
 ```ts
-import { PowerQ } from "powerq"; // or relative path if local
+import { PowerQ } from "powerq";
 
+// Create scheduler with concurrency of 3
 const scheduler = new PowerQ({ concurrency: 3 });
 
 // Add a normal (default) task
@@ -36,7 +44,7 @@ const handle1 = scheduler.add(() => fetch("/api/slow-job"));
 // Add a priority task
 const handle2 = scheduler.add(() => fetch("/api/vip-job"), { priority: true });
 
-// Await the result (does NOT block JS thread)
+// Await the result (does NOT block the JS thread)
 handle1.result.then(console.log).catch(console.error);
 
 // Promote/demote as needed
@@ -58,40 +66,78 @@ scheduler.setQueueSelector((priorityQ, normalQ) => {
 
 ---
 
-## API
+## 🛠 API
 
 ### `new PowerQ(options?)`
 
-- `concurrency` (number): Max concurrent tasks (default: 1)
-- `queueSelector` (function): Custom selection logic for which queue to draw from
+Create a new scheduler.
+
+* `concurrency` (number): Max concurrent tasks (default: `1`)
+* `queueSelector` (function): Custom selection logic for which queue to draw from
+
+---
 
 ### `.add(taskFn, options?)`
-Add a task (default: normal queue). Returns a handle with:
-- `id`: string
-- `result`: Promise of result/error
-- `cancel()`: Cancels this task
 
-### `.promoteToPriority(taskId)`
-Move a normal task to the priority queue
+Add a task (default: normal queue).
 
-### `.demoteToNormal(taskId)`
-Move a priority task back to the normal queue
+```ts
+const handle = scheduler.add(() => someAsyncJob(), { priority: true });
+```
 
-### `.cancel(taskId)`
-Cancel a queued or running task
+Returns a **TaskHandle** with:
+
+* `id: string`
+* `result: Promise<T>` — resolves/rejects with task’s outcome
+* `cancel(): void` — cancels this task
+
+---
+
+### `.promoteToPriority(taskId: string)`
+
+Move a normal task to the priority queue.
+
+---
+
+### `.demoteToNormal(taskId: string)`
+
+Move a priority task back to the normal queue.
+
+---
+
+### `.cancel(taskId: string)`
+
+Cancel a queued or running task.
+
+---
 
 ### `.setConcurrency(number)`
-Change the maximum number of concurrent tasks
+
+Change the maximum number of concurrent tasks.
+
+---
 
 ### `.setQueueSelector(fn)`
-Change the queue selection strategy at runtime
+
+Replace the queue selection strategy at runtime.
 
 ---
 
-## License
+## 🧪 Example with Concurrency
 
-MIT
+```ts
+const scheduler = new PowerQ({ concurrency: 2 });
+
+const slowTask = (id: number, ms: number) =>
+  () => new Promise((res) => setTimeout(() => res(`Task ${id} done`), ms));
+
+const h1 = scheduler.add(slowTask(1, 1000));
+const h2 = scheduler.add(slowTask(2, 500));
+const h3 = scheduler.add(slowTask(3, 200), { priority: true });
+
+Promise.all([h1.result, h2.result, h3.result]).then(console.log);
+```
 
 ---
 
-**PowerQ** – Take control of your async world.
+The package is developed and maintained by [S25Digital](https://s25.digital).
